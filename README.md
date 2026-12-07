@@ -12,7 +12,7 @@ magpie plugin add github:XDTrees/magpie-xdpool
 
 ## XDPool Hub 插件页
 
-安装后左侧 `插件` 下会出现 `XDPool Hub`，打开可看到「渠道总览」表格，包含渠道、provider id、登录状态、模型数和登录命令说明。页面顶部有搜索框，可按渠道名或 provider id 过滤。
+安装后左侧 `插件` 下会出现 `XDPool Hub`。页面左侧是可搜索的渠道列表，中间显示当前渠道的账号池详情，包括脱敏账号、状态、来源、模型数、额度摘要和 Magpie 导入状态。
 
 页面是静态只读界面，数据来自随包提供的 `page/snapshot.js`，不会在页面里显示 token、API Key 或 Cookie。
 
