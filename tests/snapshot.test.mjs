@@ -30,3 +30,19 @@ test('buildSnapshot 不包含敏感字段', () => {
   assert.ok(!text.includes('accessToken'))
   assert.ok(!text.includes('refreshToken'))
 })
+
+test('buildSnapshot 输出账号详情与 providerChoices', () => {
+  const snap = buildSnapshot({
+    channels: CHANNELS,
+    accounts: [{
+      channelId: 'accio', accountId: 'alice@example.com', access: 'SECRET',
+      status: 'active', modelCount: 15, quotaText: '今日 120/500', source: 'dsh',
+    }],
+    magpieProviders: [{ id: 'accio', name: 'Accio' }],
+  })
+  assert.equal(snap.accounts[0].maskedAccount, 'al***com')
+  assert.equal(snap.providerChoices.find(item => item.id === 'accio').source, 'both')
+  assert.equal(JSON.stringify(snap).includes('SECRET'), false)
+  assert.equal(snap.summary.channels, 5)
+  assert.equal(snap.summary.accounts, 1)
+})
