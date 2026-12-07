@@ -1,0 +1,25 @@
+{
+  "name": "magpie-xdpool",
+  "version": "0.1.0",
+  "description": "Magpie 插件：将 dsh-xdpool 的账号池与模型聚合能力接入 Magpie",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./server": "./index.mjs"
+  },
+  "files": ["index.mjs", "README.md", "LICENSE"],
+  "keywords": ["magpie", "magpie-plugin", "opencode", "opencode-plugin", "xdpool", "dsh"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/XDTrees/magpie-xdpool.git"
+  },
+  "magpie": {
+    "name": "xdpool",
+    "summary": {
+      "en": "Route Magpie models through a local dsh-xdpool gateway",
+      "zh": "通过本机 dsh-xdpool 网关为 Magpie 提供聚合模型"
+    }
+  }
+}
