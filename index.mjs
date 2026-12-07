@@ -64,3 +64,5 @@ function server() {
 }
 
 export default { id: PROVIDER, server }
+
+export const _internal = { discover, normalizeBase }
