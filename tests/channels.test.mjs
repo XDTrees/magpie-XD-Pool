@@ -17,3 +17,9 @@ test('可按 provider id 找到渠道', () => {
   assert.equal(channelByProviderId('xdpool-accio').id, 'accio')
   assert.equal(channelByProviderId('missing'), undefined)
 })
+
+test('渠道包含搜索别名与 Magpie provider 对照', () => {
+  const accio = CHANNELS.find(channel => channel.id === 'accio')
+  assert.equal(accio.magpieNativeProvider, 'accio')
+  assert.deepEqual(accio.searchAliases, ['阿里', 'alibaba'])
+})

@@ -4,23 +4,47 @@
   <meta charset="utf-8">
   <title>XDPool Hub</title>
   <style>
-    body { font: 14px system-ui, sans-serif; margin: 32px; }
-    h1 { font-size: 22px; }
-    input { width: 280px; padding: 8px 10px; }
-    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
-    th, td { border-bottom: 1px solid #333; padding: 10px; text-align: left; }
+    body { font: 14px system-ui, sans-serif; margin: 0; color: #e5e7eb; background: #111827; }
+    .xdpool-app { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+    .xdpool-channels { border-right: 1px solid #374151; padding: 20px; background: #0f172a; }
+    .xdpool-channels h1 { font-size: 20px; margin: 0 0 16px; }
+    #channel-search { box-sizing: border-box; width: 100%; padding: 9px 11px; border: 1px solid #374151; border-radius: 8px; background: #111827; color: #e5e7eb; }
+    #channel-list { list-style: none; margin: 14px 0 0; padding: 0; }
+    .channel-item { width: 100%; border: 0; border-radius: 8px; padding: 10px 11px; margin-bottom: 6px; text-align: left; background: transparent; color: #cbd5e1; cursor: pointer; }
+    .channel-item:hover { background: #1f2937; }
+    .channel-item.active { background: #1d4ed8; color: #fff; }
+    .channel-item small { display: block; color: #94a3b8; margin-top: 3px; }
+    .xdpool-detail { padding: 24px 28px; min-width: 0; }
+    #detail-head h2 { margin: 0 0 6px; font-size: 24px; }
+    #detail-head p { margin: 0 0 18px; color: #94a3b8; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { border: 1px solid #374151; border-radius: 10px; padding: 14px; background: #1f2937; }
+    .kpi strong { display: block; font-size: 22px; }
+    .kpi span { color: #94a3b8; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #374151; padding: 11px 10px; text-align: left; }
+    th { color: #94a3b8; font-weight: 500; }
     .on { color: #34d399; }
     .off { color: #fb7185; }
+    code { color: #93c5fd; }
   </style>
 </head>
 <body>
-  <h1>渠道总览</h1>
-  <p id="summary"></p>
-  <input id="search" type="search" placeholder="搜索渠道或 provider id">
-  <table id="channel-table">
-    <thead><tr><th>渠道</th><th>登录</th><th>模型</th><th>怎么登录</th></tr></thead>
-    <tbody></tbody>
-  </table>
+  <div class="xdpool-app">
+    <aside class="xdpool-channels">
+      <h1>XDPool Hub</h1>
+      <input id="channel-search" type="search" placeholder="搜索渠道或 provider id">
+      <ul id="channel-list"></ul>
+    </aside>
+    <section class="xdpool-detail">
+      <header id="detail-head"></header>
+      <div id="kpis" class="kpis"></div>
+      <table id="account-table">
+        <thead><tr><th>账号</th><th>状态</th><th>来源</th><th>模型</th><th>额度</th><th>导入</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
   <script src="./snapshot.js"></script>
   <script src="./app.js"></script>
 </body>

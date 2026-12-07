@@ -4,6 +4,9 @@
       "id": "accio-1",
       "provider": "accio",
       "displayName": "Accio 用户",
+      "status": "active",
+      "modelCount": 15,
+      "quotaText": "今日 120/500",
       "credential": {
         "accessToken": "TEST_ACCESS",
         "refreshToken": "TEST_REFRESH",

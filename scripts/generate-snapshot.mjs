@@ -1,5 +1,9 @@
 import { writeFileSync } from 'node:fs'
 
+import { CHANNELS } from '../src/channels.mjs'
+import { renderSnapshotScript } from '../src/runtime-snapshot.mjs'
+import { buildSnapshot } from '../src/snapshot.mjs'
+
 const output = new URL('../page/snapshot.js', import.meta.url)
-const snapshot = { channels: [], summary: { total: 0, signedIn: 0, unsignedIn: 0, models: 0 } }
-writeFileSync(output, `window.__XDPOOL_HUB_SNAPSHOT__ = ${JSON.stringify(snapshot)};\n`)
+const snapshot = buildSnapshot({ channels: CHANNELS })
+writeFileSync(output, renderSnapshotScript(snapshot))
