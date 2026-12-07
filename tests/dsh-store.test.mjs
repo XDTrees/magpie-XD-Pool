@@ -38,3 +38,20 @@ test('readDshAccounts 从指定路径读取 fixture', async () => {
   assert.equal(rows.length, 2)
   assert.deepEqual(rows.map(row => row.channelId).sort(), ['accio', 'workbuddy'])
 })
+
+test('parseAggregate 保留账号详情字段', () => {
+  const rows = parseAggregate({
+    accounts: [{
+      id: 'accio-1',
+      provider: 'accio',
+      displayName: 'Accio 用户',
+      status: 'active',
+      modelCount: 15,
+      quotaText: '今日 120/500',
+      credential: { accessToken: 'x' },
+    }],
+  }, CHANNELS)
+  assert.equal(rows[0].status, 'active')
+  assert.equal(rows[0].modelCount, 15)
+  assert.equal(rows[0].quotaText, '今日 120/500')
+})
