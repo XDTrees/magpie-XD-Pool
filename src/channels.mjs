@@ -5,6 +5,7 @@ export const CHANNELS = [
     providerId: 'xdpool-workbuddy',
     dshChannelKeys: ['workbuddy', 'workbuddy-cn', 'workbuddy-intl'],
     magpieNativeProvider: undefined,
+    searchAliases: ['work buddy', '国际版', '国内版'],
     loginHint: 'magpie plugin login xdpool-workbuddy',
   },
   {
@@ -13,6 +14,7 @@ export const CHANNELS = [
     providerId: 'xdpool-accio',
     dshChannelKeys: ['accio'],
     magpieNativeProvider: 'accio',
+    searchAliases: ['阿里', 'alibaba'],
     loginHint: 'magpie plugin login xdpool-accio',
   },
   {
@@ -21,6 +23,7 @@ export const CHANNELS = [
     providerId: 'xdpool-magicrew',
     dshChannelKeys: ['magicrew', 'magicrew-cn'],
     magpieNativeProvider: 'magicrew',
+    searchAliases: ['超级麦吉', 'letsmagic'],
     loginHint: 'magpie plugin login xdpool-magicrew',
   },
   {
@@ -29,6 +32,7 @@ export const CHANNELS = [
     providerId: 'xdpool-marvis',
     dshChannelKeys: ['marvis'],
     magpieNativeProvider: 'marvis',
+    searchAliases: ['腾讯', 'qq'],
     loginHint: 'magpie plugin login xdpool-marvis',
   },
   {
@@ -37,6 +41,7 @@ export const CHANNELS = [
     providerId: 'xdpool-qiniu',
     dshChannelKeys: ['qiniu'],
     magpieNativeProvider: 'qiniu',
+    searchAliases: ['七牛', 'modelink'],
     loginHint: 'magpie plugin login xdpool-qiniu',
   },
 ]
