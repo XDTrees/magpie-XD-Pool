@@ -1,0 +1,23 @@
+{
+  "accounts": [
+    {
+      "id": "accio-1",
+      "provider": "accio",
+      "displayName": "Accio 用户",
+      "credential": {
+        "accessToken": "TEST_ACCESS",
+        "refreshToken": "TEST_REFRESH",
+        "expiresAt": 4102444800000
+      }
+    },
+    {
+      "id": "workbuddy-1",
+      "provider": "workbuddy-cn",
+      "displayName": "WorkBuddy 用户",
+      "credential": {
+        "accessToken": "TEST_WB_ACCESS",
+        "expiresAt": 4102444800000
+      }
+    }
+  ]
+}

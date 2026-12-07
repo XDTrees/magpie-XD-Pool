@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { CHANNELS, PROVIDER_IDS, channelByProviderId } from '../src/channels.mjs'
+
+test('渠道清单包含首期渠道', () => {
+  const ids = CHANNELS.map(channel => channel.id)
+  assert.deepEqual(ids, ['workbuddy', 'accio', 'magicrew', 'marvis', 'qiniu'])
+})
+
+test('provider id 唯一且带 xdpool 前缀', () => {
+  assert.equal(new Set(PROVIDER_IDS).size, PROVIDER_IDS.length)
+  assert.ok(PROVIDER_IDS.every(id => id.startsWith('xdpool-')))
+})
+
+test('可按 provider id 找到渠道', () => {
+  assert.equal(channelByProviderId('xdpool-accio').id, 'accio')
+  assert.equal(channelByProviderId('missing'), undefined)
+})

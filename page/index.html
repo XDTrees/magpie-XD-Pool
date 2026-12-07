@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <title>XDPool Hub</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; margin: 32px; }
+    h1 { font-size: 22px; }
+    input { width: 280px; padding: 8px 10px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border-bottom: 1px solid #333; padding: 10px; text-align: left; }
+    .on { color: #34d399; }
+    .off { color: #fb7185; }
+  </style>
+</head>
+<body>
+  <h1>渠道总览</h1>
+  <p id="summary"></p>
+  <input id="search" type="search" placeholder="搜索渠道或 provider id">
+  <table id="channel-table">
+    <thead><tr><th>渠道</th><th>登录</th><th>模型</th><th>怎么登录</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <script src="./snapshot.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
