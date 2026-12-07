@@ -1,6 +1,6 @@
 # magpie-xdpool
 
-将本机 `dsh-xdpool` 的聚合模型池接入 Magpie 的第三方适配插件。
+把 `dsh-xdpool` 的渠道和已登录账号接入 Magpie 的第三方适配插件。
 
 ## 安装
 
@@ -8,18 +8,45 @@
 magpie plugin add github:XDTrees/magpie-xdpool
 ```
 
-## 使用
+完全退出并重启 Magpie 后，插件列表会出现 `XDPool Hub`。
 
-1. 先启动 `dsh-xdpool`，确认本机网关可用（默认 `http://127.0.0.1:3425/v1`）。
-2. 在 Magpie 中启用本插件，会看到 `xdpool` provider。
-3. 登录入口填写网关地址，留空则使用默认地址。
-4. 为 Agent 选择 `xdpool/<模型名>`。
+## XDPool Hub 插件页
 
-模型列表从网关的 `/v1/models` 动态读取；若网关未启动，模型列表为空。
+安装后左侧 `插件` 下会出现 `XDPool Hub`，打开可看到「渠道总览」表格，包含渠道、provider id、登录状态、模型数和登录命令说明。页面顶部有搜索框，可按渠道名或 provider id 过滤。
 
-## 状态
+页面是静态只读界面，数据来自随包提供的 `page/snapshot.js`，不会在页面里显示 token、API Key 或 Cookie。
 
-这是让插件能被 Magpie 加载的最小骨架。账号池管理、凭据续期、路由组和用量看板尚未适配，后续会按 Magpie 的 provider 插件规格逐步补充。
+## Provider
+
+本插件按渠道注册多个 provider：
+
+- `xdpool-workbuddy`
+- `xdpool-accio`
+- `xdpool-magicrew`
+- `xdpool-marvis`
+- `xdpool-qiniu`
+
+登录、账号槽、刷新、故障转移和单渠道开关由 Magpie 原生维护。可以在 Magpie 的供应商页登录，也可以使用：
+
+```sh
+magpie plugin login xdpool-accio
+```
+
+## 账号同步
+
+插件包含从 DSH 读取已登录账号并导入 Magpie 账号槽的实现：
+
+- 只读取 DSH store，不修改 DSH 数据；
+- 通过 `client.auth.set({ path, body })` 写入 Magpie；
+- 快照与页面不包含凭据字段。
+
+启用插件即表示你授权插件读取本机 DSH 账号数据并写入 Magpie。若不想启用账号同步，可不要启用本插件。
+
+## 测试
+
+```sh
+npm test
+```
 
 ## 许可
 
