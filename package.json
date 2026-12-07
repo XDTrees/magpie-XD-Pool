@@ -1,0 +1,67 @@
+{
+  "name": "magpie-xdpool",
+  "version": "0.1.0",
+  "description": "XDPool Bridge for Magpie: a local control plane, pairing and official Gateway adapters for dsh-xdpool",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./protocol": "./lib/protocol.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "lib",
+    "page",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22",
+    "magpie": ">=0.1.5685"
+  },
+  "scripts": {
+    "test": "node --test tests",
+    "check": "node scripts/check.mjs",
+    "pack:check": "npm pack --dry-run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/XDTrees/magpie-xdpool.git"
+  },
+  "homepage": "https://github.com/XDTrees/magpie-xdpool#readme",
+  "bugs": {
+    "url": "https://github.com/XDTrees/magpie-xdpool/issues"
+  },
+  "keywords": [
+    "magpie",
+    "magpie-plugin",
+    "xdpool",
+    "dsh"
+  ],
+  "license": "MIT",
+  "magpie": {
+    "name": "XDPool Bridge",
+    "summary": {
+      "en": "The local bridge between Magpie and DSH XDPool: pairing, health, catalog, accounts, quotas, usage and a small supported action surface. It reads Magpie's official Gateway API only.",
+      "zh": "Magpie 与 DSH XDPool 的本机桥：负责配对、健康、目录、账号、额度、用量与少量受支持的快捷操作；只读取 Magpie 官方 Gateway API。"
+    },
+    "page": {
+      "title": "XDPool Bridge",
+      "titles": {
+        "zh": "XDPool 桥",
+        "en": "XDPool Bridge"
+      },
+      "file": "page/index.html",
+      "icon": "page/icon.svg",
+      "service": {
+        "port": 3477,
+        "option": "port"
+      }
+    },
+    "permissions": [],
+    "options": {
+      "port": 3477,
+      "gateway": ""
+    }
+  }
+}

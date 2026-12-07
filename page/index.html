@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XDPool Bridge</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0c0f15;
+    --surface-1: rgba(255, 255, 255, 0.03);
+    --surface-2: rgba(255, 255, 255, 0.055);
+    --surface-3: rgba(0, 0, 0, 0.28);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-subtle: rgba(255, 255, 255, 0.055);
+    --border-hover: rgba(255, 255, 255, 0.17);
+    --text: #eceff5;
+    --muted: #8f9bb0;
+    --accent: #818cf8;
+    --accent-bg: rgba(129, 140, 248, 0.14);
+    --accent-bd: rgba(129, 140, 248, 0.34);
+    --ok: #34d399;
+    --ok-bg: rgba(52, 211, 153, 0.12);
+    --ok-bd: rgba(52, 211, 153, 0.28);
+    --warn: #f59e0b;
+    --warn-bg: rgba(245, 158, 11, 0.12);
+    --warn-bd: rgba(245, 158, 11, 0.30);
+    --bad: #f87171;
+    --bad-bg: rgba(248, 113, 113, 0.12);
+    --bad-bd: rgba(248, 113, 113, 0.28);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top center, rgba(129, 140, 248, 0.06), transparent 46%), var(--bg);
+    color: var(--text);
+    font: 13.5px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 22px 64px; }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .brand-row { display: flex; align-items: center; gap: 10px; }
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+  h2 { font-size: 13px; font-weight: 600; margin: 20px 0 8px; color: var(--muted); letter-spacing: 0.01em; }
+  .sub { color: var(--muted); margin: 4px 0 0; font-size: 12.5px; }
+
+  .tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    background: transparent;
+    color: var(--muted);
+    border: 0;
+    border-radius: 7px;
+    padding: 6px 14px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  .card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 17px;
+    margin: 10px 0;
+  }
+  .boundary {
+    position: relative;
+    border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+    background: var(--surface-1);
+    padding: 10px 14px 10px 16px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 4px 0 14px;
+  }
+  .boundary::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+  }
+  .boundary strong { color: var(--text); }
+
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; min-width: 180px; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip.ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-bd); }
+  .chip.bad { color: var(--bad); background: var(--bad-bg); border-color: var(--bad-bd); }
+  .chip.warn { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-bd); }
+  .chip.accent { color: var(--accent); background: var(--accent-bg); border-color: var(--accent-bd); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+
+  input {
+    background: var(--surface-3);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font: inherit;
+    width: 152px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-bg); }
+
+  button {
+    background: var(--accent);
+    color: #0b0e17;
+    font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 6px 13px;
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.14s ease, background-color 0.14s ease, opacity 0.14s ease;
+  }
+  button.secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 500;
+    border: 1px solid var(--border);
+  }
+  button.secondary:hover:not(:disabled) { border-color: var(--border-hover); background: rgba(255,255,255,0.08); }
+  button.secondary[data-revealed="true"] {
+    border-color: var(--warn-bd);
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .list {
+    display: grid;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-1);
+    overflow: hidden;
+  }
+  .item {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--border-subtle);
+    transition: background-color 0.12s ease;
+  }
+  .item:last-child { border-bottom: 0; }
+  .item:hover { background: var(--surface-2); }
+  .list-empty { padding: 14px 16px; color: var(--muted); font-size: 12.5px; }
+
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .err { color: var(--bad); white-space: pre-wrap; font-size: 12.5px; padding: 12px 15px; }
+
+  .matrix {
+    display: grid;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-1);
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .matrix-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 11px 15px;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 12.5px;
+  }
+  .matrix-row:last-child { border-bottom: 0; }
+
+  .foot {
+    color: var(--muted);
+    font-size: 11.5px;
+    margin-top: 30px;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 14px;
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <div>
+      <div class="brand-row">
+        <h1>XDPool Bridge</h1>
+        <span class="chip accent">协议 1.0</span>
+      </div>
+      <p class="sub">Magpie 扩展 · 本机回环控制面（跨端连接、网关与插件、数据迁移边界）</p>
+    </div>
+    <div class="row">
+      <button id="privacy-toggle" class="secondary" type="button" data-revealed="false">隐私：已打码</button>
+      <button id="refresh-all" class="secondary" type="button">刷新</button>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="pair" type="button" role="tab">1. 连接与配对</button>
+    <button class="tab" data-tab="gateway" type="button" role="tab">2. 网关与插件</button>
+    <button class="tab" data-tab="migration" type="button" role="tab">3. 数据迁移与导出</button>
+  </nav>
+
+  <section id="pane-pair" class="pane active">
+    <div id="status" class="card"><span class="muted">正在检测 Magpie…</span></div>
+    <h2>待批准配对</h2>
+    <div id="pending" class="list"><div class="list-empty">没有待批准请求。请在 DSH 中发起配对，然后把 DSH 显示的 6 位配对码输入这里。</div></div>
+    <h2>已配对客户端</h2>
+    <div id="clients" class="list"><div class="list-empty">暂无已配对客户端。</div></div>
+  </section>
+
+  <section id="pane-gateway" class="pane">
+    <div class="boundary">
+      <strong>功能边界：</strong>Gateway Keys 与 Magpie 插件列表当前为<strong>只读状态展示</strong>；创建/撤销 Gateway Key、安装/卸载插件请使用 Magpie 桌面应用或官方 <code>magpie</code> CLI。
+    </div>
+    <h2>Magpie Gateway Keys（只读）</h2>
+    <div id="keys" class="list"><div class="list-empty">正在读取 Gateway Keys…</div></div>
+    <h2>Magpie 插件与自动化生态（只读）</h2>
+    <div id="plugins" class="list"><div class="list-empty">正在读取插件列表…</div></div>
+  </section>
+
+  <section id="pane-migration" class="pane">
+    <div class="boundary">
+      <strong>迁移与导出安全边界：</strong>当前仅支持只读 Dry-Run 迁移预检（在 DSH「数据与迁移」页签查看本地 <code>.xdpool</code> 保留状态）；默认绝不导出明文 API Key / Token，也不擅自删除源端数据。
+    </div>
+    <div class="matrix">
+      <div class="matrix-row">
+        <span>本地 <code>.xdpool</code> 配置与历史备份</span>
+        <span class="chip ok">完整保留（只读不改）</span>
+      </div>
+      <div class="matrix-row">
+        <span>凭据导出策略</span>
+        <span class="chip">默认绝不明文导出</span>
+      </div>
+      <div class="matrix-row">
+        <span>跨端迁移与冲突处理</span>
+        <span class="chip warn">待下一版本管理插件</span>
+      </div>
+      <div class="matrix-row">
+        <span>Local 模式无损回滚</span>
+        <span class="chip ok">关闭 magpieMode 即可恢复</span>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">此页面仅监听本机回环地址；账号凭据、OAuth 登录与复杂路由规则仍在 Magpie 原生桌面应用管理。</p>
+</main>
+<script src="./boot.js"></script>
+</body>
+</html>
