@@ -23,3 +23,9 @@ test('渠道包含搜索别名与 Magpie provider 对照', () => {
   assert.equal(accio.magpieNativeProvider, 'accio')
   assert.deepEqual(accio.searchAliases, ['阿里', 'alibaba'])
 })
+
+test('WorkBuddy 使用 Magpie 原生登录入口', () => {
+  const workbuddy = CHANNELS.find(channel => channel.id === 'workbuddy')
+  assert.equal(workbuddy.magpieNativeProvider, 'workbuddy')
+  assert.equal(workbuddy.loginHint, '在 Magpie 供应商页登录 workbuddy')
+})

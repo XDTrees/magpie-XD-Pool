@@ -4,9 +4,9 @@ export const CHANNELS = [
     displayName: 'WorkBuddy',
     providerId: 'xdpool-workbuddy',
     dshChannelKeys: ['workbuddy', 'workbuddy-cn', 'workbuddy-intl'],
-    magpieNativeProvider: undefined,
+    magpieNativeProvider: 'workbuddy',
     searchAliases: ['work buddy', '国际版', '国内版'],
-    loginHint: 'magpie plugin login xdpool-workbuddy',
+    loginHint: '在 Magpie 供应商页登录 workbuddy',
   },
   {
     id: 'accio',

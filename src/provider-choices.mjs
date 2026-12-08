@@ -15,19 +15,21 @@ export function buildProviderChoices({ channels, magpieProviders = [] }) {
       signedIn: Boolean(provider.signedIn),
       searchText: `${provider.id} ${provider.name || ''}`,
       canOpenInMagpie: true,
-      loginHint: `magpie plugin login ${provider.id}`,
+      loginHint: `在 Magpie 供应商页登录 ${provider.id}`,
     }
     result.push(item)
     byKey.set(keyOf(provider.id), item)
   }
 
   for (const channel of channels) {
+    if (channel.id === 'workbuddy') continue
     const nativeId = channel.magpieNativeProvider || channel.providerId
     const nativeKey = keyOf(nativeId)
     const existing = byKey.get(nativeKey)
     if (existing) {
       existing.source = 'both'
       existing.searchText += ` ${channel.providerId} ${channel.displayName} ${(channel.searchAliases || []).join(' ')}`
+      if (channel.magpieNativeProvider) existing.loginHint = channel.loginHint
       continue
     }
     const item = {

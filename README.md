@@ -1,32 +1,36 @@
 # magpie-xdpool
 
-把 `dsh-xdpool` 的渠道和已登录账号接入 Magpie 的第三方适配插件。
+把 `dsh-xdpool` 的账号池与 Magpie 已配置渠道汇总到一个只读插件页。
 
 ## 安装
 
 ```sh
-magpie plugin add github:XDTrees/magpie-xdpool
+magpie plugin add github:XDTrees/magpie-XD-Pool
 ```
 
 完全退出并重启 Magpie 后，插件列表会出现 `XDPool Hub`。
 
 ## XDPool Hub 插件页
 
-安装后左侧 `插件` 下会出现 `XDPool Hub`。页面左侧是可搜索的渠道列表，中间显示当前渠道的账号池详情，包括脱敏账号、状态、来源、模型数、额度摘要和 Magpie 导入状态。
+页面左侧是可搜索的渠道总览，同时包含：
 
-页面是静态只读界面，数据来自随包提供的 `page/snapshot.js`，不会在页面里显示 token、API Key 或 Cookie。
+- Magpie 已配置或已登录的 provider；
+- DSH xdpool 账号池里的渠道和脱敏账号详情。
+
+生成快照时只读取 `~/.config/magpie/plugin-providers.json` 的非敏感字段（`id`、`name`、`signedIn`、账号数、模型数），不会把 token、API Key、Cookie、access 或 refresh 写进页面。
+
+页面本身是静态只读界面，不 fetch、不访问 Magpie API；数据来自随包提供的 `page/snapshot.js`。
 
 ## Provider
 
-本插件按渠道注册多个 provider：
+WorkBuddy 使用 Magpie 已有的原生 provider，本插件不再注册 `xdpool-workbuddy`。在 Magpie 供应商页登录 WorkBuddy 即可。
 
-- `xdpool-workbuddy`
+没有可靠原生入口的渠道仍由插件提供 provider，登录和账号槽继续由 Magpie 维护：
+
 - `xdpool-accio`
 - `xdpool-magicrew`
 - `xdpool-marvis`
 - `xdpool-qiniu`
-
-登录、账号槽、刷新、故障转移和单渠道开关由 Magpie 原生维护。可以在 Magpie 的供应商页登录，也可以使用：
 
 ```sh
 magpie plugin login xdpool-accio

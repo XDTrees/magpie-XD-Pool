@@ -12,8 +12,9 @@ test('package.json 声明 magpie.page', () => {
 
 test('files 覆盖所有运行时文件', () => {
   assert.ok(pkg.files.includes('index.mjs'))
+  assert.ok(pkg.files.includes('src'))
   assert.ok(pkg.files.includes('page'))
-  for (const file of ['index.mjs', 'page/index.html', 'page/app.js', 'page/snapshot.js']) {
+  for (const file of ['index.mjs', 'src/magpie-providers.mjs', 'page/index.html', 'page/app.js', 'page/snapshot.js']) {
     assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${file} missing on disk`)
   }
 })
