@@ -1,51 +1,122 @@
 <!doctype html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>XDPool Hub</title>
+  <link rel="stylesheet" href="./design/tokens.css">
+  <link rel="stylesheet" href="./design/icons.css">
+  <link rel="stylesheet" href="./design/app.css">
+  <link rel="stylesheet" href="./design/channel-colors.css">
+  <link rel="stylesheet" href="./design/mobile.css">
   <style>
-    body { font: 14px system-ui, sans-serif; margin: 0; color: #e5e7eb; background: #111827; }
-    .xdpool-app { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
-    .xdpool-channels { border-right: 1px solid #374151; padding: 20px; background: #0f172a; }
-    .xdpool-channels h1 { font-size: 20px; margin: 0 0 16px; }
-    #channel-search { box-sizing: border-box; width: 100%; padding: 9px 11px; border: 1px solid #374151; border-radius: 8px; background: #111827; color: #e5e7eb; }
-    #channel-list { list-style: none; margin: 14px 0 0; padding: 0; }
-    .channel-item { width: 100%; border: 0; border-radius: 8px; padding: 10px 11px; margin-bottom: 6px; text-align: left; background: transparent; color: #cbd5e1; cursor: pointer; }
-    .channel-item:hover { background: #1f2937; }
-    .channel-item.active { background: #1d4ed8; color: #fff; }
-    .channel-item small { display: block; color: #94a3b8; margin-top: 3px; }
-    .xdpool-detail { padding: 24px 28px; min-width: 0; }
-    #detail-head h2 { margin: 0 0 6px; font-size: 24px; }
-    #detail-head p { margin: 0 0 18px; color: #94a3b8; }
-    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .kpi { border: 1px solid #374151; border-radius: 10px; padding: 14px; background: #1f2937; }
-    .kpi strong { display: block; font-size: 22px; }
-    .kpi span { color: #94a3b8; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { border-bottom: 1px solid #374151; padding: 11px 10px; text-align: left; }
-    th { color: #94a3b8; font-weight: 500; }
-    .on { color: #34d399; }
-    .off { color: #fb7185; }
-    code { color: #93c5fd; }
+    .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}
+    .kpi{padding:var(--s3);border-radius:var(--r-lg);border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:2px}
+    .kpi-k{font-size:var(--fs-xs);color:var(--faint)}
+    .kpi-v{font-size:var(--fs-xl);font-weight:600;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+    .accts{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:var(--s2);align-items:start;grid-auto-rows:min-content}
+    .acct{padding:var(--s3);border-radius:var(--r-lg);border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:var(--s2);position:relative;align-self:start}
+    .acct-head{display:flex;align-items:center;gap:6px;min-width:0}
+    .acct-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+    .acct-name{font-size:var(--fs-md);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto;min-width:0}
+    .acct-row{display:flex;align-items:baseline;gap:var(--s2);font-size:var(--fs-sm)}
+    .acct-k{color:var(--faint);flex:0 0 auto;font-size:var(--fs-xs)}
+    .acct-v{color:var(--text);font-variant-numeric:tabular-nums}
+    .acct-detail>.facts{display:flex;flex-direction:column;gap:4px;margin:0;padding:var(--s2);border-radius:var(--r-md);background:var(--surface-2)}
+    .acct-detail:not([open])>.facts{display:none}
+    .fact{display:flex;align-items:baseline;gap:var(--s2);font-size:var(--fs-xs)}
+    .fact dt{flex:0 0 auto;color:var(--faint);min-width:56px}
+    .fact dd{flex:1 1 auto;margin:0;color:var(--text);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .acct-detail>summary{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0 9px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:transparent;color:var(--muted);font-size:var(--fs-xs);cursor:pointer;list-style:none}
+    .acct-detail>summary::-webkit-details-marker{display:none}
+    .search-wrap{display:flex;align-items:center;gap:var(--s2);margin:var(--s2) 0}
+    .search-wrap>.search{flex:1 1 auto;min-width:0}
+    .chip{font-size:var(--fs-xs);line-height:18px;padding:0 7px;border-radius:var(--r-pill);border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
   </style>
 </head>
 <body>
-  <div class="xdpool-app">
-    <aside class="xdpool-channels">
-      <h1>XDPool Hub</h1>
-      <input id="channel-search" type="search" placeholder="搜索渠道或 provider id">
-      <ul id="channel-list"></ul>
-    </aside>
-    <section class="xdpool-detail">
-      <header id="detail-head"></header>
-      <div id="kpis" class="kpis"></div>
-      <table id="account-table">
-        <thead><tr><th>账号</th><th>状态</th><th>来源</th><th>模型</th><th>额度</th><th>导入</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </section>
-  </div>
-  <script src="./snapshot.js"></script>
-  <script src="./app.js"></script>
+<div class="app">
+  <nav class="rail">
+    <div class="rail-brand">
+      <span class="rail-logo"></span>
+      <span>
+        <div class="rail-name">XDPool Hub</div>
+        <div class="rail-ver">Magpie 插件</div>
+      </span>
+    </div>
+    <a class="rail-item" href="#pool" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
+      <span>账号池</span>
+    </a>
+    <a class="rail-item" href="#channels">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+      <span>渠道</span>
+    </a>
+    <div class="rail-foot">
+      <a class="rail-item" href="https://github.com/XDTrees/magpie-XD-Pool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l2.6 5.6 6.4.8-4.7 4.4 1.2 6.2L12 17l-5.5 3 1.2-6.2L3 9.4l6.4-.8z"/></svg><span>项目仓库</span></a>
+    </div>
+  </nav>
+
+  <aside class="list">
+    <div class="list-head">
+      <div class="list-title">渠道</div>
+      <div class="list-stats">
+        <div class="ls"><span class="ls-v num" id="stat-channels">0</span><span class="ls-k">渠道</span></div>
+        <div class="ls"><span class="ls-v num" id="stat-magpie">0</span><span class="ls-k">Magpie</span></div>
+        <div class="ls"><span class="ls-v num" id="stat-accounts">0</span><span class="ls-k">账号</span></div>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input id="channel-search" class="search" type="search" placeholder="搜索渠道或 provider id">
+    </div>
+    <div class="list-scroll">
+      <div class="list-group">已连接<span class="list-group-n num" id="stat-online">0</span></div>
+      <a class="ch" href="#channels"><span class="ch-name">渠道由快照加载</span></a>
+      <div id="channel-list"></div>
+      <div class="list-group">未连接<span class="list-group-n num" id="stat-offline">0</span></div>
+      <div id="channel-list-off"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="mhead">
+      <div class="mhead-title">
+        <span class="mhead-name" id="detail-name">XDPool Hub</span>
+        <span class="mhead-org" id="detail-org">Magpie 与 DSH xdpool 账号池总览</span>
+        <span class="pill" id="detail-source" data-tone="ok">只读</span>
+      </div>
+      <div class="mhead-actions">
+        <a class="btn btn-primary" id="login-link" href="#">Magpie 登录</a>
+      </div>
+    </header>
+    <div class="mbody">
+      <p class="note" id="detail-note">从 Magpie 与 DSH xdpool 汇总渠道，只显示脱敏账号详情；登录由 Magpie 原生管理。</p>
+      <div class="kpis" id="kpis"></div>
+      <div class="policies">
+        <div class="policy">
+          <span class="policy-k">数据来源</span>
+          <span class="policy-v" id="policy-source">-</span>
+          <span class="policy-hint" id="policy-login">-</span>
+        </div>
+        <div class="policy">
+          <span class="policy-k">安全边界</span>
+          <span class="policy-v">凭据只留在 Magpie / DSH</span>
+          <span class="policy-hint">页面不显示 token、API Key、Cookie、access 或 refresh。</span>
+        </div>
+      </div>
+      <section class="sec">
+        <div class="sec-head">
+          <span class="sec-title">账号</span><span class="sec-n num" id="account-count">0</span>
+          <span class="sec-actions"><button class="tiny" type="button" id="copy-login">复制登录命令</button></span>
+        </div>
+        <div class="accts" id="account-list">
+          <article class="acct"><div class="acct-head"><span class="acct-dot"></span><span class="acct-name">等待快照加载</span></div></article>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="./snapshot.js"></script>
+<script src="./app.js"></script>
 </body>
 </html>

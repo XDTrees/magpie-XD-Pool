@@ -1,41 +1,41 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 
-test('页面包含搜索框、表格容器和快照脚本', () => {
-  const html = readFileSync(new URL('../page/index.html', import.meta.url), 'utf8')
+const html = readFileSync(new URL('../page/index.html', import.meta.url), 'utf8')
+const js = readFileSync(new URL('../page/app.js', import.meta.url), 'utf8')
+
+test('页面使用 dsh-xdpool 的三栏设计类', () => {
+  for (const cls of ['app', 'rail', 'list', 'main', 'ch', 'mhead', 'mbody', 'kpis', 'sec', 'accts', 'acct']) {
+    assert.match(html, new RegExp(`class="[^"]*\\b${cls}\\b`), `缺少 ${cls}`)
+  }
+  assert.doesNotMatch(html, /xdpool-app|xdpool-channels|xdpool-detail/)
+})
+
+test('页面加载设计稿样式和快照脚本', () => {
+  for (const file of ['tokens.css', 'app.css', 'icons.css', 'channel-colors.css', 'mobile.css']) {
+    const href = `./design/${file}`
+    assert.match(html, new RegExp(href.replace('.', '\\.')))
+    assert.ok(existsSync(new URL(`../page/design/${file}`, import.meta.url)), `${file} missing`)
+  }
   assert.match(html, /id="channel-search"/)
-  assert.match(html, /id="account-table"/)
+  assert.match(html, /id="channel-list"/)
+  assert.match(html, /id="account-list"/)
   assert.match(html, /snapshot\.js/)
 })
 
-test('app.js 只读取快照并渲染表格', () => {
-  const js = readFileSync(new URL('../page/app.js', import.meta.url), 'utf8')
+test('app.js 只读取快照并渲染账号池', () => {
   assert.match(js, /__XDPOOL_HUB_SNAPSHOT__/)
-  assert.match(js, /search/)
-  assert.doesNotMatch(js, /fetch\(/)
+  assert.match(js, /providerChoices/)
+  assert.match(js, /data-id/)
   assert.match(js, /try\s*\{/)
   assert.match(js, /catch/)
+  assert.doesNotMatch(js, /fetch\(/)
+  assert.doesNotMatch(js, /magpie\.read\(/)
   assert.doesNotMatch(js, /\.closest\(/)
 })
 
 test('snapshot.js 暴露全局快照', () => {
-  const js = readFileSync(new URL('../page/snapshot.js', import.meta.url), 'utf8')
-  assert.match(js, /window\.__XDPOOL_HUB_SNAPSHOT__/)
-})
-
-test('页面是账号池两栏布局', () => {
-  const html = readFileSync(new URL('../page/index.html', import.meta.url), 'utf8')
-  assert.match(html, /id="channel-search"/)
-  assert.match(html, /id="channel-list"/)
-  assert.match(html, /id="account-table"/)
-})
-
-test('app.js 按渠道切换账号详情', () => {
-  const js = readFileSync(new URL('../page/app.js', import.meta.url), 'utf8')
-  assert.match(js, /channel-list/)
-  assert.match(js, /account-table/)
-  assert.match(js, /providerChoices/)
-  assert.doesNotMatch(js, /fetch\(/)
-  assert.doesNotMatch(js, /magpie\.read\(/)
+  const snapshot = readFileSync(new URL('../page/snapshot.js', import.meta.url), 'utf8')
+  assert.match(snapshot, /window\.__XDPOOL_HUB_SNAPSHOT__/)
 })
