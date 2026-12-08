@@ -4,6 +4,7 @@ import test from 'node:test'
 
 const html = readFileSync(new URL('../page/index.html', import.meta.url), 'utf8')
 const js = readFileSync(new URL('../page/app.js', import.meta.url), 'utf8')
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
 test('页面遵循 Magpie bridge 契约', () => {
   assert.match(html, /<script src="_magpie\/bridge\.js"><\/script>/)
@@ -17,6 +18,17 @@ test('页面遵循 Magpie bridge 契约', () => {
 test('页面不加载不受支持的外部设计样式', () => {
   assert.doesNotMatch(html, /design\//)
   assert.doesNotMatch(html, /<link[^>]+stylesheet/)
+})
+
+test('插件声明 providers:list 只读权限', () => {
+  assert.ok(pkg.permissions.includes('providers:list'))
+})
+
+test('app.js 读取 providers:list 合并全量渠道且失败时降级', () => {
+  assert.match(js, /\.read\(["']providers:list["']\)/)
+  assert.match(js, /Promise\.resolve\(\)\.then\(main\)/)
+  assert.match(js, /catch/)
+  assert.doesNotMatch(js, /magpie\.read\(["']plugin-auth\.json/)
 })
 
 test('app.js 用微任务启动并捕获错误', () => {

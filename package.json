@@ -15,6 +15,7 @@
     "LICENSE"
   ],
   "keywords": ["magpie", "magpie-plugin", "opencode", "opencode-plugin", "xdpool", "dsh"],
+  "permissions": ["providers:list"],
   "license": "MIT",
   "repository": {
     "type": "git",

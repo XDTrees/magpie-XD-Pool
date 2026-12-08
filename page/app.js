@@ -9,13 +9,46 @@ function esc(value) {
   })[c])
 }
 
+function choiceKey(item) {
+  return String(item.id || item.providerId || item.displayName || "").trim().toLowerCase()
+}
+
+function choicePriority(item) {
+  if (item.source === "magpie" && item.signedIn === undefined) return 0
+  return 1
+}
+
+function mergeChoices(base, live) {
+  const result = []
+  const byKey = new Map()
+  for (const item of [...base, ...live]) {
+    if (!item || !choiceKey(item)) continue
+    const key = choiceKey(item)
+    const existing = byKey.get(key)
+    if (!existing) {
+      const copy = { ...item }
+      result.push(copy)
+      byKey.set(key, copy)
+      continue
+    }
+    if (choicePriority(item) < choicePriority(existing)) {
+      Object.assign(existing, item)
+      continue
+    }
+    existing.searchText = [existing.searchText, item.searchText].filter(Boolean).join(" ")
+  }
+  return result.sort((a, b) => choicePriority(a) - choicePriority(b) || String(a.displayName || a.id).localeCompare(String(b.displayName || b.id)))
+}
+
 function choices() {
   const s = window.__XDPOOL_HUB_SNAPSHOT__ || {}
-  if (Array.isArray(s.providerChoices) && s.providerChoices.length) return s.providerChoices
-  return (s.channels || []).map((c) => ({
-    id: c.id, displayName: c.displayName, providerId: c.providerId,
-    source: c.source, signedIn: c.signedIn, searchText: c.displayName,
-  }))
+  const base = Array.isArray(s.providerChoices) && s.providerChoices.length
+    ? s.providerChoices
+    : (s.channels || []).map((c) => ({
+        id: c.id, displayName: c.displayName, providerId: c.providerId,
+        source: c.source, signedIn: c.signedIn, searchText: c.displayName,
+      }))
+  return mergeChoices(base, liveChoices)
 }
 
 function accountsFor(choice) {
@@ -49,6 +82,25 @@ function render() {
 
 let selected = ""
 let loginCommand = ""
+let liveChoices = []
+
+async function loadLiveProviders() {
+  const bridge = window.magpie
+  if (!bridge || typeof bridge.read !== "function") return
+  const result = await bridge.read("providers:list")
+  const rows = Array.isArray(result) ? result : Array.isArray(result?.providers) ? result.providers : []
+  liveChoices = rows
+    .filter((p) => p && p.id)
+    .map((p) => ({
+      id: p.id,
+      displayName: p.name || p.id,
+      providerId: p.id,
+      source: "magpie",
+      signedIn: undefined,
+      searchText: `${p.id} ${p.name || ""}`,
+      loginHint: `在 Magpie 供应商页登录 ${p.id}`,
+    }))
+}
 
 function main() {
   document.getElementById("channel-search").addEventListener("input", render)
@@ -62,6 +114,7 @@ function main() {
   const rows = choices()
   selected = rows.length ? rows[0].id : ""
   render()
+  loadLiveProviders().then(() => render()).catch(() => {})
 }
 
 Promise.resolve().then(main).catch((e) => {
