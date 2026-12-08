@@ -14,6 +14,9 @@ test('app.js 只读取快照并渲染表格', () => {
   assert.match(js, /__XDPOOL_HUB_SNAPSHOT__/)
   assert.match(js, /search/)
   assert.doesNotMatch(js, /fetch\(/)
+  assert.match(js, /try\s*\{/)
+  assert.match(js, /catch/)
+  assert.doesNotMatch(js, /\.closest\(/)
 })
 
 test('snapshot.js 暴露全局快照', () => {
