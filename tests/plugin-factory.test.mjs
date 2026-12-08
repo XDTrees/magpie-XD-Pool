@@ -25,3 +25,13 @@ test('loader 返回 Magpie 不会判为 nowhere 的 baseURL', async () => {
   assert.equal(loaded.baseURL, 'https://xdpool-accio.invalid')
   assert.equal(loaded.apiKey, 'TEST_KEY')
 })
+
+test('WorkBuddy 只配置原生 provider，不再注册假 provider', async () => {
+  const channel = CHANNELS.find(item => item.id === 'workbuddy')
+  const hooks = await makeXdpoolPlugin(channel)({})
+  const cfg = {}
+  await hooks.config(cfg)
+  assert.ok(cfg.provider.workbuddy)
+  assert.equal(cfg.provider['xdpool-workbuddy'], undefined)
+  assert.equal(hooks.auth, undefined)
+})

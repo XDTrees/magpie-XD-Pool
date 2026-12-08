@@ -1,5 +1,22 @@
 export function makeXdpoolPlugin(channel) {
   return async function xdpoolPlugin() {
+    if (channel.id === 'workbuddy') {
+      return {
+        async config(cfg) {
+          cfg.provider ??= {}
+          cfg.provider[channel.magpieNativeProvider] ??= {
+            name: channel.displayName,
+            npm: '@ai-sdk/openai-compatible',
+            api: '',
+            models: {},
+          }
+        },
+        async models() {
+          return []
+        },
+      }
+    }
+
     return {
       async config(cfg) {
         cfg.provider ??= {}
