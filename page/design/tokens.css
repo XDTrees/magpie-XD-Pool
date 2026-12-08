@@ -1,0 +1,164 @@
+/* XD Pool 设计变量
+   ============================================================
+   方向：克制 · 精密 · 工具感
+   坐标：Linear 的克制、Arc 的空间感、Apple 的精致度
+
+   三条硬规则
+   1. 不用纯黑纯白。底色是近黑的冷蓝（色相 250），文字是带底色的近白。
+   2. 分层靠明度，不靠边框。四层表面亮度递增 4%，边界自然出现。
+   3. 边框是 1px 半透明白，像一道极细的亮边，不是灰线。
+
+   主色的克制
+   冷青 oklch(72% 0.060 195)，饱和度只有常见「AI 绿」的四成。
+   它只出现在四个地方：开关打开态、进度条、主按钮、在线状态点。
+   其余全部是无彩色 —— 工具不该有品牌色铺满屏。
+   ============================================================ */
+:root {
+  /* ---- 表面：四层，亮度递进 ---- */
+  --bg: oklch(12.5% 0.008 175);          /* 页面底 */
+  --surface: oklch(16.5% 0.009 175);     /* 卡片 */
+  --surface-2: oklch(20% 0.010 175);     /* 卡片内嵌层 / 表头 */
+  --surface-3: oklch(24% 0.011 175);     /* 控件底 / 进度槽 */
+
+  /* ---- 文字：三档，全部带底色 ---- */
+  --text: oklch(96% 0.003 175);          /* 主文字，不用纯白 */
+  --muted: oklch(73% 0.008 175);         /* 次要 */
+  --faint: oklch(63% 0.008 175);         /* 标签、单位、弱提示 */
+
+  /* ---- 分隔线：半透明，永远不实色 ---- */
+  --line: oklch(100% 0 0 / 0.06);
+  --line-2: oklch(100% 0 0 / 0.11);
+  --line-3: oklch(100% 0 0 / 0.18);      /* 只在必须被看见处 */
+
+  /* ---- 主色：冷青，低饱和 ---- */
+  --accent: oklch(74% 0.085 165);
+  --accent-strong: oklch(80% 0.090 165);  /* hover */
+  --accent-dim: oklch(74% 0.085 165 / 0.13);
+  --accent-line: oklch(74% 0.085 165 / 0.40);
+  --accent-ink: oklch(14% 0.018 165);     /* 主色上的字：深墨 */
+
+  /* ---- 状态色：同样低饱和 ---- */
+  --ok: oklch(70% 0.070 160);
+  --warn: oklch(76% 0.080 82);
+  --danger: oklch(64% 0.110 25);
+  --info: oklch(70% 0.055 245);
+
+  /* ---- 字体 ---- */
+  --sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  /* 标题用同一套，但字重更重、字距更紧 —— 截图里那个标题的分量感就在这 */
+  /* 标题用衬线：中文思源宋体，西文 Tiempos 那一路。
+     这是 Claude 的做法 —— 正文黑体保证易读，标题衬线给出分量和出版感。 */
+  --sans-head: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "SimSun", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", "SF Mono", "Cascadia Code", ui-monospace, Menlo, monospace;
+
+  /* ---- 字号：五档，克制 ---- */
+  --fs-xs: 12px;    /* 标签、单位、辅助 */
+  --fs-sm: 13px;    /* 正文、按钮、行 */
+  /* 标题 */
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;    /* 汇总数字 */
+
+  /* ---- 间距：4 的倍数 ---- */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  /* ---- 圆角：三档 ---- */
+  --r-sm: 6px;
+  --r-md: 9px;
+  --r-lg: 12px;
+  --r-pill: 999px;
+
+  /* ---- 阴影：带冷调，不用纯黑 ---- */
+  --sh-sm: 0 1px 2px oklch(8% 0.01 250 / 0.28);
+  --sh-md: 0 4px 14px oklch(8% 0.01 250 / 0.32), 0 1px 3px oklch(8% 0.01 250 / 0.24);
+  --sh-lg: 0 18px 44px oklch(8% 0.01 250 / 0.46), 0 2px 8px oklch(8% 0.01 250 / 0.28);
+
+  /* ---- 尺寸 · 动效 ---- */
+  --rail-w: 200px;
+  --list-w: 264px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --t-fast: 140ms;
+  --t-base: 200ms;
+  --t-slow: 260ms;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  line-height: 1.65;         /* 放宽，密集信息需要呼吸 */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, select { font-family: inherit; }
+button { cursor: pointer; }
+
+/* 数字等宽：刷新时不左右跳 */
+.app .num { font-variant-numeric: tabular-nums; }
+
+/*
+  焦点环：只给键盘用户。
+
+  作用域到 .app —— 这条原来是全局 :focus-visible，注入宿主页面后会把 DSH
+  自己每一个可聚焦元素的焦点环改成 var(--accent)。而这个变量只在 .app 上
+  定义，宿主那里读到的是未定义，整条 outline 声明被丢弃：宿主不但没拿到我们
+  的焦点环，还把自己的默认焦点环换成了一个无效值。插件不该改动宿主。
+*/
+.app :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/*
+  滚动条：细、半透明、悬停变亮。
+
+  同样作用域到 .app：这两条原来也是全局的，注入后宿主的每一个滚动条都会变成
+  10px 白色半透明。而且现在颜色来自 --line-2 / --line-3，那两个变量只在 .app
+  上定义 —— 挂在全局的话，宿主那边的 var() 读不到值，滚动条会直接失去背景。
+
+  暗色下是「一道亮痕」，亮色下是「一丝影」，两种都由变量翻转，规则本身不动。
+*/
+.app ::-webkit-scrollbar { width: 10px; height: 10px; }
+.app ::-webkit-scrollbar-track { background: transparent; }
+.app ::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border-radius: var(--r-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  transition: background var(--t-fast) var(--ease);
+}
+.app ::-webkit-scrollbar-thumb:hover { background: var(--line-3); background-clip: content-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app * { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}
+
+/*
+  亮色（护眼绿）的色值不在这个文件里 —— 见同目录的 theme-light.css。
+
+  为什么分开放：tokens.css 会被 scripts/extract-design-css.mjs 抽成插件的
+  design-css.ts，而那份产物是「暗色」的基准。亮色是一层覆盖（只改
+  .app[data-theme="light"] 下的变量 + 几处字面色），单独一份既不会被重新
+  抽取冲掉，也让「暗色一行没动」这件事可验证。
+
+  在设计稿里切换：页面自带的 <script>（每个 html 末尾）按 prefers-color-scheme
+  给出初始值，点左下角的开关改它，并记在 localStorage.xdpool.theme。
+
+  注意 check_design 的一个坑：它在暗模式下量这几页时会报「文字 1.1:1」这类
+  数字 —— 那是它自己把系统偏好改成暗色、而页面脚本已经把 data-theme 固定成
+  亮色造成的混搭，不是真的对比度问题。以截图为准（或把 data-theme 直接写
+  在 .app 上再量）。
+*/
+
