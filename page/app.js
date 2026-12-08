@@ -1,135 +1,70 @@
-(function () {
-  function fail(message) {
-    var body = document.querySelector('.mbody')
-    if (!body) return
-    body.innerHTML = '<section class="sec"><div class="sec-head"><span class="sec-title">页面出错</span></div><p class="note"></p></section>'
-    var p = body.querySelector('.note')
-    if (p) p.textContent = String(message || '未知错误')
-  }
+function show(id, text) {
+  const n = document.getElementById(id)
+  if (n) n.textContent = text == null ? "" : String(text)
+}
 
-  function run() {
-    var snap = window.__XDPOOL_HUB_SNAPSHOT__ || { channels: [], accounts: [], providerChoices: [], summary: {} }
-    var search = document.querySelector('#channel-search')
-    var onList = document.querySelector('#channel-list')
-    var offList = document.querySelector('#channel-list-off')
-    if (!search || !onList || !offList) throw new Error('页面结构缺失')
+function esc(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[c])
+}
 
-    var selected = ''
-    var loginCommand = ''
+function choices() {
+  const s = window.__XDPOOL_HUB_SNAPSHOT__ || {}
+  if (Array.isArray(s.providerChoices) && s.providerChoices.length) return s.providerChoices
+  return (s.channels || []).map((c) => ({
+    id: c.id, displayName: c.displayName, providerId: c.providerId,
+    source: c.source, signedIn: c.signedIn, searchText: c.displayName,
+  }))
+}
 
-    function esc(value) {
-      return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-      })
-    }
+function accountsFor(choice) {
+  const rows = (window.__XDPOOL_HUB_SNAPSHOT__ || {}).accounts || []
+  if (!choice) return []
+  return rows.filter((a) => a.channelId === choice.id || a.channelId === choice.providerId || a.channelId === choice.displayName)
+}
 
-    function choices() {
-      if (Array.isArray(snap.providerChoices) && snap.providerChoices.length) return snap.providerChoices
-      return (snap.channels || []).map(function (c) {
-        return { id: c.id, displayName: c.displayName, providerId: c.providerId, source: c.source, signedIn: c.signedIn, searchText: c.displayName }
-      })
-    }
+function render() {
+  const rows = choices()
+  const snap = window.__XDPOOL_HUB_SNAPSHOT__ || {}
+  const query = String(document.getElementById("channel-search").value || "").trim().toLowerCase()
+  const list = document.getElementById("channels")
+  const shown = rows.filter((c) => [c.displayName, c.id, c.providerId, c.searchText || ""].join(" ").toLowerCase().includes(query))
+  list.innerHTML = shown.map((c) => `<li><button type="button" data-id="${esc(c.id)}" aria-current="${c.id === selected ? "true" : "false"}"><span>${esc(c.displayName || c.id)}</span><span class="source">${esc(c.source || "")}</span></button></li>`).join("") || '<li class="muted">无匹配渠道</li>'
 
-    function accountsFor(choice) {
-      if (!choice) return []
-      return (snap.accounts || []).filter(function (a) {
-        return a.channelId === choice.id || a.channelId === choice.providerId || a.channelId === choice.displayName
-      })
-    }
+  const choice = rows.find((c) => c.id === selected) || {}
+  const accounts = accountsFor(choice)
+  const imported = accounts.filter((a) => a.importedToMagpie).length
+  const models = accounts.reduce((n, a) => n + Number(a.modelCount || 0), 0)
+  show("summary", `${(snap.summary || {}).magpieProviders || 0} 个 Magpie provider · ${rows.length} 个渠道 · ${accounts.length} 个账号`)
+  show("detail-name", choice.displayName || "选择渠道")
+  show("detail-hint", choice.loginHint || "登录由 Magpie 供应商页管理，插件页只读。")
+  document.getElementById("kpis").innerHTML = [
+    ["账号", accounts.length], ["模型", models], ["已导入", imported], ["未导入", accounts.length - imported],
+  ].map(([k, v]) => `<div class="kpi"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join("")
+  document.getElementById("accounts").innerHTML = accounts.map((a) => `<article class="card"><h4>${esc(a.displayName || a.maskedAccount)}</h4><dl class="facts"><div><dt>账号</dt><dd>${esc(a.maskedAccount)}</dd></div><div><dt>状态</dt><dd class="${a.status === "active" ? "ok" : "bad"}">${esc(a.status)}</dd></div><div><dt>来源</dt><dd>${esc(a.source)}</dd></div><div><dt>模型</dt><dd>${Number(a.modelCount || 0)}</dd></div><div><dt>额度</dt><dd>${esc(a.quotaText || "-")}</dd></div><div><dt>导入</dt><dd>${a.importedToMagpie ? "已导入" : "未导入"}</dd></div></dl></article>`).join("") || '<p class="muted">当前渠道没有已同步的账号详情。</p>'
 
-    function renderChannels() {
-      var q = String(search.value || '').trim().toLowerCase()
-      var on = []
-      var off = []
-      choices().forEach(function (c) {
-        var hay = [c.displayName, c.id, c.providerId, c.searchText || ''].join(' ').toLowerCase()
-        if (hay.indexOf(q) === -1) return
-        var html = '<a class="ch' + (c.id === selected ? ' active' : '') + '" href="#" data-id="' + esc(c.id) + '">'
-          + '<span class="ch-mark"></span><span class="ch-name">' + esc(c.displayName) + '</span>'
-          + '<span class="ch-n num">' + esc(c.source) + '</span></a>'
-        if (c.signedIn) on.push(html)
-        else off.push(html)
-      })
-      onList.innerHTML = on.join('') || '<div class="hint">无匹配渠道</div>'
-      offList.innerHTML = off.join('')
-    }
+  loginCommand = choice.source === "xdpool" ? `magpie plugin login ${choice.providerId || choice.id}` : `在 Magpie 供应商页登录 ${choice.providerId || choice.id}`
+}
 
-    function renderDetail() {
-      var choice = choices().filter(function (c) { return c.id === selected })[0] || {}
-      var accounts = accountsFor(choice)
-      var imported = accounts.filter(function (a) { return a.importedToMagpie }).length
-      var models = accounts.reduce(function (n, a) { return n + Number(a.modelCount || 0) }, 0)
+let selected = ""
+let loginCommand = ""
 
-      document.querySelector('#detail-name').textContent = choice.displayName || 'XDPool Hub'
-      document.querySelector('#detail-org').textContent = choice.providerId || 'Magpie 与 DSH xdpool 账号池总览'
-      document.querySelector('#detail-source').textContent = choice.source || 'read-only'
-      document.querySelector('#detail-note').textContent = choice.loginHint || '登录由 Magpie 原生管理。'
-      document.querySelector('#policy-source').textContent = choice.source || '-'
-      document.querySelector('#policy-login').textContent = choice.loginHint || '-'
-      document.querySelector('#account-count').textContent = String(accounts.length)
+function main() {
+  document.getElementById("channel-search").addEventListener("input", render)
+  document.getElementById("channels").addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("button[data-id]")
+    if (b) { selected = b.getAttribute("data-id"); render() }
+  })
+  document.getElementById("copy-login").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(loginCommand) } catch {}
+  })
+  const rows = choices()
+  selected = rows.length ? rows[0].id : ""
+  render()
+}
 
-      var kpis = [
-        { k: '账号', v: accounts.length, u: '' },
-        { k: '模型', v: models, u: '' },
-        { k: '已导入', v: imported, u: '' },
-        { k: '未导入', v: accounts.length - imported, u: '' },
-      ]
-      document.querySelector('#kpis').innerHTML = kpis.map(function (x) {
-        return '<div class="kpi"><span class="kpi-k">' + esc(x.k) + '</span><span class="kpi-v num">' + esc(x.v) + '<span class="kpi-u">' + esc(x.u) + '</span></span></div>'
-      }).join('')
-
-      document.querySelector('#account-list').innerHTML = accounts.map(function (a) {
-        return '<article class="acct"><div class="acct-head"><span class="acct-dot"></span>'
-          + '<span class="acct-name">' + esc(a.displayName || a.maskedAccount) + '</span></div>'
-          + '<div class="acct-row"><span class="acct-k">状态</span><span class="acct-v">' + esc(a.status) + '</span></div>'
-          + '<div class="acct-row"><span class="acct-k">来源</span><span class="acct-v">' + esc(a.source) + '</span></div>'
-          + '<details class="acct-detail"><summary>账号详情</summary><dl class="facts">'
-          + '<div class="fact"><dt>账号</dt><dd>' + esc(a.maskedAccount) + '</dd></div>'
-          + '<div class="fact"><dt>模型</dt><dd>' + Number(a.modelCount || 0) + '</dd></div>'
-          + '<div class="fact"><dt>额度</dt><dd>' + esc(a.quotaText || '-') + '</dd></div>'
-          + '<div class="fact"><dt>导入</dt><dd>' + (a.importedToMagpie ? '已导入 Magpie' : '未导入') + '</dd></div>'
-          + '</dl></details></article>'
-      }).join('') || '<div class="hint">当前渠道没有已同步的脱敏账号详情。</div>'
-
-      loginCommand = choice.source === 'xdpool'
-        ? 'magpie plugin login ' + (choice.providerId || choice.id)
-        : '在 Magpie 供应商页登录 ' + (choice.providerId || choice.id)
-      var link = document.querySelector('#login-link')
-      link.textContent = choice.source === 'xdpool' ? 'Magpie 登录' : '打开 Magpie 供应商页'
-      link.href = choice.source === 'xdpool' ? '#' : '#'
-      link.title = loginCommand
-    }
-
-    search.addEventListener('input', renderChannels)
-    function pick(event) {
-      var target = event.target
-      while (target && target !== document.body) {
-        if (target.getAttribute && target.getAttribute('data-id')) {
-          selected = target.getAttribute('data-id')
-          renderChannels()
-          renderDetail()
-          return
-        }
-        target = target.parentNode
-      }
-    }
-    onList.addEventListener('click', pick)
-    offList.addEventListener('click', pick)
-    document.querySelector('#copy-login').addEventListener('click', function () {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(loginCommand)
-    })
-
-    var summary = snap.summary || {}
-    document.querySelector('#stat-channels').textContent = String(summary.channels || choices().length)
-    document.querySelector('#stat-magpie').textContent = String(summary.magpieProviders || 0)
-    document.querySelector('#stat-accounts').textContent = String(summary.accounts || 0)
-    document.querySelector('#stat-online').textContent = String(choices().filter(function (c) { return c.signedIn }).length)
-    document.querySelector('#stat-offline').textContent = String(choices().filter(function (c) { return !c.signedIn }).length)
-
-    selected = choices().length ? choices()[0].id : ''
-    renderChannels()
-    renderDetail()
-  }
-
-  try { run() } catch (error) { fail(error && error.message ? error.message : error) }
-})()
+Promise.resolve().then(main).catch((e) => {
+  const n = document.getElementById("error")
+  if (n) { n.hidden = false; n.textContent = String(e && e.message ? e.message : e) }
+})
