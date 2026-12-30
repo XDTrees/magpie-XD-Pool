@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="xdpool-csrf" content="__CSRF_TOKEN__">
+<title>XDPool Bridge · 安全控制页</title>
+<style>
+  :root { color-scheme: dark; --bg:#0c0f15; --surface:rgba(255,255,255,.04); --surface2:rgba(255,255,255,.07); --bd:rgba(255,255,255,.1); --text:#eceff5; --muted:#8f9bb0; --accent:#818cf8; --warn:#f59e0b; --bad:#f87171; --ok:#34d399; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:28px 20px 56px; }
+  .card, .list { background:var(--surface); border:1px solid var(--bd); border-radius:12px; padding:14px 16px; margin:10px 0; }
+  .list { padding:0; overflow:hidden; }
+  .item { padding:12px 14px; border-bottom:1px solid rgba(255,255,255,.06); }
+  .item:last-child { border-bottom:0; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .grow { flex:1; min-width:180px; }
+  .muted { color:var(--muted); font-size:12px; }
+  .warnbox { border-left:3px solid var(--warn); background:rgba(245,158,11,.08); padding:12px 14px; border-radius:8px; margin:12px 0; }
+  .chip { font-size:11px; border:1px solid var(--bd); border-radius:999px; padding:2px 8px; color:var(--muted); }
+  .chip.bad { color:var(--bad); border-color:rgba(248,113,113,.4); }
+  button { background:var(--accent); color:#0b0e17; font-weight:600; border:0; border-radius:8px; padding:7px 14px; font:inherit; cursor:pointer; }
+  button.secondary { background:var(--surface2); color:var(--text); border:1px solid var(--bd); }
+  input { background:#121722; color:var(--text); border:1px solid var(--bd); border-radius:8px; padding:7px 10px; font:inherit; width:150px; text-transform:uppercase; letter-spacing:.16em; }
+  h1 { font-size:21px; margin:0; } h2 { font-size:14px; color:var(--muted); margin:20px 0 8px; }
+  code { font-family:Consolas,monospace; font-size:12px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="row"><h1 class="grow">XDPool Bridge</h1><span class="chip">v0.3 · 仅本机回环</span><button id="refresh" class="secondary" type="button">刷新状态</button><button id="reset-handshake" class="secondary" type="button">重置握手 / 撤销全部客户端</button></div>
+  <div class="warnbox"><strong>本地回环安全边界</strong><br>本服务只监听 <code>127.0.0.1</code>（或显式 <code>::1</code>）。只绑定本机地址并不等于可信任所有本机来源：跨站网页、DNS rebinding、伪造 Host/Origin 和缺少自定义头的写请求一律拒绝。额度读取、刷新与签到仍要求已配对 Bearer token。<br>真实凭证由 Magpie 管理；本页不展示任何 token、pollSecret、Cookie 或网关密钥。</div>
+  <div id="status" class="card"><span class="muted">正在读取状态…</span></div>
+  <h2>待批准配对（只显示脱敏摘要，需手动输入 DSH 端配对码）</h2>
+  <div id="pending" class="list"><div class="item muted">没有待批准请求。</div></div>
+  <h2>已配对客户端</h2>
+  <div id="clients" class="list"><div class="item muted">暂无已配对客户端。</div></div>
+  <p class="muted">边界说明：Bridge 已移除插件管理、provider 切换、模型测试、网关 Key 读取与 <code>kept=0</code> 实时强拉接口。签到为 WorkBuddy 全局日签。</p>
+</main>
+<script src="/boot.js"></script>
+</body>
+</html>

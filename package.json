@@ -1,0 +1,59 @@
+{
+  "name": "magpie-xdpool",
+  "version": "0.3.0",
+  "description": "Hardened loopback-only XDPool Bridge for Magpie with BridgeQuotaSnapshot v1",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./protocol": "./lib/protocol.mjs",
+    "./handler": "./lib/bridge-handler.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "lib",
+    "page",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.19",
+    "magpie": ">=0.1.5685"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/XDTrees/magpie-XD-Pool.git"
+  },
+  "license": "MIT",
+  "magpie": {
+    "name": "XDPool Bridge",
+    "summary": {
+      "en": "Hardened loopback-only snapshot bridge between Magpie and DSH XDPool.",
+      "zh": "Magpie 与 DSH XDPool 的加固回环额度快照桥。"
+    },
+    "page": {
+      "title": "XDPool Bridge",
+      "titles": {
+        "zh": "XDPool 桥",
+        "en": "XDPool Bridge"
+      },
+      "file": "page/index.html",
+      "icon": "page/icon.svg",
+      "service": {
+        "port": 3477,
+        "option": "port"
+      }
+    },
+    "permissions": [],
+    "options": {
+      "port": 3477,
+      "gateway": "",
+      "liveImportEnabled": false
+    }
+  }
+}
